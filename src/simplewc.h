@@ -22,3 +22,8 @@ int simplewc_str(const char *str, size_t len, fileStats *stats);
  * Returns 0 on success, or a negative error code.
  */
 int simplewc_file(const char *path, fileStats *stats);
+
+/* Counts each of the fileCount files in fileNames and print its
+ * statistics to stdout. Returns 0 on success, or a negative error code.
+ */
+int simplewc(const char **fileNames, int fileCount);

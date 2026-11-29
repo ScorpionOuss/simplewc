@@ -2,8 +2,10 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/types.h>
 
 #include "simplewc.h"
@@ -72,4 +74,50 @@ out:
   free(line);
   fclose(f);
   return ret;
+}
+
+static void print_stats(const fileStats *st, const char *filename) {
+  printf("%" PRIu64 " %" PRIu64 " %" PRIu64 " %s\n", st->lines, st->words,
+         st->bytes, filename);
+}
+
+int simplewc(const char **fileNames, int fileCount) {
+  fileStats total = {0};
+  int first_err = 0;
+  int ret;
+
+  if (!fileNames || fileCount <= 0) {
+    fprintf(stderr, "Invalid file list\n");
+    return -EINVAL;
+  }
+
+  for (int i = 0; i < fileCount; i++) {
+    if (!fileNames[i]) {
+      fprintf(stderr, "Invalid file name at index %d\n", i);
+      return -EINVAL;
+    }
+  }
+
+  for (int i = 0; i < fileCount; i++) {
+    fileStats st = {0};
+    ret = simplewc_file(fileNames[i], &st);
+    if (ret) {
+      /* Keep the error between the lines of the files around it */
+      fflush(stdout);
+      fprintf(stderr, "Failed to process %s: %s\n", fileNames[i],
+              strerror(-ret));
+      if (!first_err)
+        first_err = ret;
+      continue;
+    }
+    print_stats(&st, fileNames[i]);
+    total.lines += st.lines;
+    total.words += st.words;
+    total.bytes += st.bytes;
+  }
+
+  if (fileCount > 1)
+    print_stats(&total, "Total");
+
+  return first_err;
 }
