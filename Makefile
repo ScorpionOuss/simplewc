@@ -8,17 +8,24 @@ BUILD := build
 
 EXE := simplewc
 PROG := $(BUILD)/$(EXE)
-TEST_EXE := $(BUILD)/test_str
+
+TEST_STR := $(BUILD)/test_str
+TEST_FILE := $(BUILD)/test_file
 
 SRCS := $(SRC_DIR)/main.c $(SRC_DIR)/simplewc.c
 HDRS := $(SRC_DIR)/simplewc.h
 
-TEST_SRCS := $(TEST_DIR)/test_str.c \
-             $(TEST_DIR)/harness.c \
-             $(SRC_DIR)/simplewc.c
+TEST_COMMON_SRCS := $(TEST_DIR)/harness.c \
+                    $(SRC_DIR)/simplewc.c
 
-TEST_HDRS := $(TEST_DIR)/harness.h \
-             $(SRC_DIR)/simplewc.h
+TEST_COMMON_HDRS := $(TEST_DIR)/harness.h \
+                    $(SRC_DIR)/simplewc.h
+
+TEST_STR_SRCS := $(TEST_DIR)/test_str.c \
+                 $(TEST_COMMON_SRCS)
+
+TEST_FILE_SRCS := $(TEST_DIR)/test_file.c \
+                  $(TEST_COMMON_SRCS)
 
 .PHONY: all test clean
 
@@ -27,11 +34,15 @@ all: $(PROG)
 $(PROG): $(SRCS) $(HDRS) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(SRCS)
 
-$(TEST_EXE): $(TEST_SRCS) $(TEST_HDRS) | $(BUILD)
-	$(CC) $(CFLAGS) -I$(SRC_DIR) -I$(TEST_DIR) -o $@ $(TEST_SRCS)
+$(TEST_STR): $(TEST_STR_SRCS) $(TEST_COMMON_HDRS) | $(BUILD)
+	$(CC) $(CFLAGS) -I$(SRC_DIR) -I$(TEST_DIR) -o $@ $(TEST_STR_SRCS)
 
-test: $(TEST_EXE)
-	./$(TEST_EXE)
+$(TEST_FILE): $(TEST_FILE_SRCS) $(TEST_COMMON_HDRS) | $(BUILD)
+	$(CC) $(CFLAGS) -I$(SRC_DIR) -I$(TEST_DIR) -o $@ $(TEST_FILE_SRCS)
+
+test: $(TEST_STR) $(TEST_FILE)
+	./$(TEST_STR)
+	./$(TEST_FILE)
 
 $(BUILD):
 	mkdir -p $@

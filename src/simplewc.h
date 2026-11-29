@@ -15,3 +15,10 @@ typedef struct fileStats {
  * Returns 0 on success, or a negative error code.
  */
 int simplewc_str(const char *str, size_t len, fileStats *stats);
+
+/*
+ * Reads a file and adds the count of lines, words, and bytes.
+ *
+ * Returns 0 on success, or a negative error code.
+ */
+int simplewc_file(const char *path, fileStats *stats);
