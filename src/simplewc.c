@@ -117,7 +117,7 @@ int simplewc(const char **fileNames, int fileCount) {
   }
 
   if (fileCount > 1)
-    print_stats(&total, "Total");
+    print_stats(&total, "total");
 
   return first_err;
 }

@@ -1,2 +1,3 @@
 # Build artifacts
 /build/
+tests/functional/__pycache__/
